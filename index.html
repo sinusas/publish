@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<!--
+    The guide students use to put their webpage folder on GitHub with git, and on the web with GitHub Pages.
+    Comments marked NEW explain things that aren't in our boilerplate or review cards yet.
+-->
+
+<html lang="en">
+
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="author" content="Mr. Sinusas">
+        <title>Publish Your Page</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+
+        <header>
+            <h1>Put your page on the web</h1>
+            <p class="intro">
+                Save versions of your webpage folder with <b>git</b>, send it to <b>GitHub</b>, and
+                <b>GitHub Pages</b> puts it online at your own address, for anyone to visit.
+            </p>
+
+            <nav class="route">
+                <div class="track"></div>
+                <a class="stop maya" href="#step1"><span class="circle">1</span><b>Sign in</b><small>once per Mac</small></a>
+                <a class="stop blender" href="#step2"><span class="circle">2</span><b>Commit</b><small>save a version</small></a>
+                <a class="stop blender" href="#step3"><span class="circle">3</span><b>Push</b><small>send it to GitHub</small></a>
+                <a class="stop web" href="#step4"><span class="circle">4</span><b>It's live!</b><small>then submit</small></a>
+            </nav>
+
+            <!-- Typed once here, the username fills in every red box and link on the page (script.js remembers it) -->
+            <div class="box username-box">
+                <h3>Your GitHub username</h3>
+                <p>Click the red part and type <b>your</b> username, exactly. Every command and link below uses it.</p>
+                <p class="username-line"><mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark></p>
+            </div>
+
+            <p class="more">
+                Also here:
+                <a href="#update">Update your page</a> ·
+                <a href="#nogit">No git?</a> ·
+                <a href="#help">If something looks wrong</a> ·
+                <a href="https://sinusas.github.io/3d-scene-to-web/ar.html">Your scene in AR</a>
+            </p>
+        </header>
+
+        <main>
+
+            <!-- ===== Step 1 ===== -->
+            <section class="step maya" id="step1">
+                <div class="number">1</div>
+                <div class="content columns">
+                    <div>
+                        <h2>Sign in to GitHub from Terminal</h2>
+                        <ol>
+                            <li>Open <b>Terminal</b>. Type <code>cd</code> and a <b>space</b>, drag your
+                                <b>webpage folder</b> from Finder into Terminal, and press <kbd>Return</kbd>.
+                                Type <code>ls</code>: you should see <code>blackbox.html</code>.</li>
+                            <li>Click <b>Copy</b> on the black <b>sign in</b> box, click in Terminal, paste
+                                (<kbd>⌘ Cmd</kbd> + <kbd>V</kbd>) and press <kbd>Return</kbd>.</li>
+                            <li>When it shows a code like <code>ABCD-1234</code>, press <kbd>Return</kbd>. Chrome
+                                opens <b>github.com/login/device</b>: paste the code (it's already copied), click
+                                <b>Continue</b>, then <b>Authorize</b>. If Terminal asks a question, press <kbd>Return</kbd>.</li>
+                            <li>Terminal says <b>Ready!</b> with your username. Next time on this Mac, you're
+                                already signed in.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <div class="code">
+                            <div class="code-label">Terminal: sign in <button class="copy-button" data-copy="sign-in">Copy</button></div>
+                            <pre id="sign-in" class="wrap">curl -O https://sinusas.github.io/publish/github_setup.sh
+bash github_setup.sh</pre>
+                        </div>
+                        <div class="box">
+                            <h3>No GitHub account yet?</h3>
+                            <p>Sign up at <a href="https://github.com/signup" target="_blank">github.com/signup</a> with your
+                                <b>first.last@esums.tech</b> email (the code comes to that inbox).
+                                <b>Username:</b> your first <b>or</b> last name, not both. Taken? Add
+                                <code>-esums</code>, like <code>pepin-esums</code>. <b>Save your password!</b></p>
+                        </div>
+                    </div>
+                    <div class="full">
+                        <details>
+                            <summary>What do these commands mean?</summary>
+                            <ul>
+                                <li><code>cd</code> moves Terminal into a folder. Dragging the folder in types its whole path for you.</li>
+                                <li><code>curl -O</code> downloads a file from the web, keeping its name.</li>
+                                <li><code>bash github_setup.sh</code> runs the <b>script</b>: it downloads <code>gh</code>
+                                    (GitHub's own Terminal app), signs you in, tells git your username, and makes a
+                                    <code>.gitignore</code> file so your big original pictures stay off GitHub.</li>
+                            </ul>
+                        </details>
+                    </div>
+                    <details class="full">
+                        <summary>See the script</summary>
+                        <p class="small">This is everything <code>github_setup.sh</code> does. The lines starting
+                            with <code>#</code> explain the line under them.</p>
+                        <div class="code">
+                            <div class="code-label">github_setup.sh</div>
+                            <pre id="setup-script" class="long wrap load-file" data-file="github_setup.sh">#!/bin/bash
+# github_setup.sh: get this Mac ready to put your webpage folder on GitHub.
+# Run it in Terminal from inside your webpage folder:
+#
+#   bash github_setup.sh
+#
+# 1. Checks that git is on this Mac.
+# 2. Downloads gh, GitHub's own Terminal app, into your home folder (once per Mac).
+# 3. Signs you in to GitHub with a one-time code, and lets git use that sign-in.
+# 4. Tells git your GitHub username, so your commits show it (not your real name).
+# 5. Makes a .gitignore file: a list of files git should leave out.
+# 6. Prints the commands that send this folder to GitHub, with your username in them.
+#
+# A line starting with # is a comment: a note for people. The computer skips it.
+
+GH_VERSION=2.106.1
+GH="$HOME/.local/bin/gh"      # where gh goes: a hidden folder in your home folder
+
+# Are we in a webpage folder? (ls *.html lists the .html files; &gt; /dev/null hides the list)
+if ! ls *.html &gt; /dev/null 2&gt;&amp;1; then
+  echo "There's no .html file here. Go into your webpage folder first:"
+  echo "type  cd  and a space, drag the folder from Finder into Terminal, press Return, then run this again."
+  exit 1
+fi
+
+# 1. git comes with Apple's "Command Line Tools". xcode-select -p prints where they are, if they're here.
+if ! xcode-select -p &gt; /dev/null 2&gt;&amp;1; then
+  echo "git isn't installed on this Mac. Raise your hand, or use \"No git?\" in the guide."
+  exit 1
+fi
+
+# 2. Download gh, if this Mac doesn't have it yet (! -x means "isn't a program you can run")
+if [ ! -x "$GH" ]; then
+  echo "Downloading gh, GitHub's Terminal app..."
+  chip=$(uname -m)                              # arm64 on newer Macs, x86_64 on older ones
+  if [ "$chip" = "x86_64" ]; then chip=amd64; fi
+  name="gh_${GH_VERSION}_macOS_$chip"
+  tmp=$(mktemp -d)                              # an empty folder to unzip into
+  curl -sL -o "$tmp/gh.zip" "https://github.com/cli/cli/releases/download/v$GH_VERSION/$name.zip"
+  unzip -q "$tmp/gh.zip" -d "$tmp"
+  mkdir -p "$(dirname "$GH")"
+  mv "$tmp/$name/bin/gh" "$GH"
+  if [ ! -x "$GH" ]; then echo "Couldn't download gh. Are you online?"; exit 1; fi
+fi
+
+# 3. Sign in, unless you already are on this Mac
+if ! "$GH" auth status &gt; /dev/null 2&gt;&amp;1; then
+  echo
+  echo "Signing in to GitHub. When it shows a code like ABCD-1234:"
+  echo "  press Return, and Chrome opens github.com/login/device (the code is already copied),"
+  echo "  paste it there (Cmd+V), click Continue, then Authorize. If it asks a question here, press Return."
+  echo
+  "$GH" auth login --hostname github.com --git-protocol https --web --clipboard --insecure-storage
+fi
+"$GH" auth setup-git --hostname github.com      # git now asks gh for your sign-in when it talks to GitHub
+
+# 4. Your GitHub username, and a private email GitHub makes for you, go on every commit
+user=$("$GH" api user --jq .login)
+id=$("$GH" api user --jq .id)
+if [ -z "$user" ]; then echo "The sign-in didn't finish. Run  bash github_setup.sh  again."; exit 1; fi
+git config --global user.name "$user"
+git config --global user.email "$id+$user@users.noreply.github.com"
+git config --global init.defaultBranch main     # call the main line of commits "main", like GitHub does
+
+# 5. .gitignore: the shrink script's big originals, Mac clutter, and this script stay off GitHub.
+#    &gt;&gt; adds a line to the end of the file (and makes the file if it isn't there).
+for line in "media/originals/" ".DS_Store" "github_setup.sh"; do
+  grep -qxF "$line" .gitignore 2&gt;/dev/null || echo "$line" &gt;&gt; .gitignore
+done
+# GitHub refuses any file over 100 MB. find lists the big ones, and they go in .gitignore too.
+find . -type f -size +95M -not -path "./.git/*" -not -path "./media/originals/*" | sed 's|^\./||' | while read -r big; do
+  echo "Too big for GitHub, so it stays off your page: $big (make it smaller, or ask Mr. Sinusas)"
+  grep -qxF "$big" .gitignore || echo "$big" &gt;&gt; .gitignore
+done
+
+page=$(ls *.html | head -1)
+echo
+echo "Ready! You're signed in as $user."
+echo "Your page will be at:  https://$user.github.io/$page"
+echo
+echo "Next, in the guide: git init, add and commit, then make a repository named  $user.github.io"
+echo "(Public, no README) at github.com/new, and send your folder to it with:"
+echo "  git remote add origin https://github.com/$user/$user.github.io.git"
+echo "  git push -u origin main"</pre>
+                        </div>
+                    </details>
+                </div>
+            </section>
+
+            <!-- ===== Step 2 ===== -->
+            <section class="step blender" id="step2">
+                <div class="number">2</div>
+                <div class="content columns">
+                    <div>
+                        <h2>Save a version with git</h2>
+                        <p>A <b>commit</b> is a saved version of your whole folder, with a note about it.
+                            git keeps every one, so you can always see (and get back) what changed.</p>
+                        <ol>
+                            <li>Still in your webpage folder, copy the <b>commit</b> box, paste it into Terminal and
+                                press <kbd>Return</kbd>.</li>
+                            <li>Then type <code>git status</code>. It should say
+                                <b>nothing to commit, working tree clean</b>: everything is saved.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <div class="code">
+                            <div class="code-label">Terminal: commit <button class="copy-button" data-copy="commit">Copy</button></div>
+                            <pre id="commit" class="wrap">git init
+git add .
+git commit -m "First version"</pre>
+                        </div>
+                    </div>
+                    <div class="full">
+                        <details>
+                            <summary>What do these commands mean?</summary>
+                            <ul>
+                                <li><code>git init</code> starts git in this folder. It makes a hidden <code>.git</code>
+                                    folder that holds the history. (Run it only once, and only in your webpage folder!)</li>
+                                <li><code>git add .</code> picks <b>every</b> file in the folder (<code>.</code> means "here")
+                                    for the next commit.</li>
+                                <li><code>git commit -m "First version"</code> saves the version. <code>-m</code> is the
+                                    message: say what changed.</li>
+                                <li><code>git status</code> shows what changed since the last commit: red = changed,
+                                    green = added, "clean" = all saved.</li>
+                                <li><code>git log --oneline</code> lists your commits, newest first.</li>
+                            </ul>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Step 3 ===== -->
+            <section class="step blender" id="step3">
+                <div class="number">3</div>
+                <div class="content columns">
+                    <div>
+                        <h2>Make your repository, and push</h2>
+                        <p>A <b>repository</b> is your folder's home on GitHub, with its whole history.</p>
+                        <ol>
+                            <li>Open <a href="https://github.com/new" target="_blank"><b>github.com/new</b></a>.
+                                <b>Repository name:</b> <code class="fill" data-template="USER.github.io">USER.github.io</code>,
+                                exactly. Choose <b>Public</b>. Leave <b>Add a README</b> <b>off</b>. Click
+                                <b>Create repository</b>.</li>
+                            <li>Copy the <b>push</b> box (your username is already in it), paste it into Terminal and
+                                press <kbd>Return</kbd>. It ends with <b>branch 'main' set up to track 'origin/main'</b>.</li>
+                            <li>Reload your repository's page on GitHub: your files are there!</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <div class="code change">
+                            <div class="change-note">✏️ The red parts are your username, from the top of the page.</div>
+                            <div class="code-label">Terminal: push <button class="copy-button" data-copy="push">Copy</button></div>
+                            <pre id="push" class="wrap">git remote add origin https://github.com/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>.github.io.git
+git push -u origin main</pre>
+                        </div>
+                    </div>
+                    <div class="full">
+                        <a class="next-button" href="https://github.com/new" target="_blank">Make your repository →</a>
+                        <details>
+                            <summary>What do these commands mean?</summary>
+                            <ul>
+                                <li><code>git remote add origin …</code> tells git where your repository is on GitHub,
+                                    and calls it <code>origin</code>. Once per folder.</li>
+                                <li><code>git push -u origin main</code> sends your commits to GitHub. <code>main</code> is
+                                    the name of your line of commits; <code>-u</code> remembers it, so next time
+                                    <code>git push</code> is enough.</li>
+                                <li>Why that name? A repository called <code>username.github.io</code> becomes your
+                                    own website at that address.</li>
+                            </ul>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Step 4 ===== -->
+            <section class="step web" id="step4">
+                <div class="number">4</div>
+                <div class="content columns">
+                    <div>
+                        <h2>See it live, then submit</h2>
+                        <ol>
+                            <li>On your repository's page, click <b>Settings › Pages</b>. If it doesn't say
+                                <b>Your site is live</b>: under <b>Branch</b>, choose <b>main</b> and <b>/ (root)</b>,
+                                then <b>Save</b>.</li>
+                            <li>Wait a minute or two, then open your page:
+                                <a class="fill" data-template="https://USER.github.io/blackbox.html" target="_blank">https://USER.github.io/blackbox.html</a>.
+                                Your 3D model turns now, too!</li>
+                            <li>Pictures missing? Check the <b>capital letters</b> and <b>folder names</b> in your
+                                <code>src</code>s (see <a href="#help">If something looks wrong</a>).</li>
+                            <li><b>Submit</b> to <b>ePortfolio Webpage: Final</b>: a <b>screenshot</b> of Terminal
+                                (<kbd>⌘ Cmd</kbd> + <kbd>⇧ Shift</kbd> + <kbd>4</kbd>, then drag over it) and
+                                <b>both links</b> (copy them from the box).</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <div class="code">
+                            <div class="code-label">Your two links <button class="copy-button" data-copy="links">Copy</button></div>
+                            <pre id="links" class="wrap">My page: <span class="fill" data-template="https://USER.github.io/blackbox.html">https://USER.github.io/blackbox.html</span>
+My repository: <span class="fill" data-template="https://github.com/USER/USER.github.io">https://github.com/USER/USER.github.io</span></pre>
+                        </div>
+                    </div>
+                    <div class="full">
+                        <a class="next-button fill" data-template="https://USER.github.io/blackbox.html" href="#" target="_blank">Open my page →</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== Update ===== -->
+            <section class="step web" id="update">
+                <div class="number">↻</div>
+                <div class="content columns">
+                    <div>
+                        <h2>Change something? Update your page</h2>
+                        <ol>
+                            <li>Save your changes in TextEdit, then in Terminal, <code>cd</code> into your webpage folder.</li>
+                            <li>In the red box, write what you changed. Copy, paste, <kbd>Return</kbd>.</li>
+                            <li>Wait a minute, then reload your page with <kbd>⌘ Cmd</kbd> + <kbd>⇧ Shift</kbd> + <kbd>R</kbd>.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <div class="code change">
+                            <div class="change-note">✏️ Click the red part and say what you changed. The quotes stay.</div>
+                            <div class="code-label">Terminal: update <button class="copy-button" data-copy="update-command">Copy</button></div>
+                            <pre id="update-command" class="wrap">git add .
+git commit -m "<mark class="change" data-field="message" contenteditable="plaintext-only" spellcheck="false">Add my AR button</mark>"
+git push</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===== No git ===== -->
+            <section class="step help" id="nogit">
+                <div class="number">!</div>
+                <div class="content">
+                    <h2>No git on this Mac?</h2>
+                    <p>If the sign-in box said <b>git isn't installed</b>, raise your hand. To keep going without it:
+                        make the repository (step 3's first part), then on its page click
+                        <b>uploading an existing file</b>. Open your webpage folder in Finder, select
+                        <b>everything inside it</b> (<kbd>⌘ Cmd</kbd> + <kbd>A</kbd>), drag it onto the page, wait for every
+                        file, then <b>Commit changes</b>. Then step 4. (Leave out <code>media/originals</code>: the
+                        browser takes files up to 25 MB.)</p>
+                </div>
+            </section>
+
+            <!-- ===== Help ===== -->
+            <section class="step help" id="help">
+                <div class="number">?</div>
+                <div class="content">
+                    <h2>If something looks wrong</h2>
+                    <div class="table-scroll">
+                        <table>
+                            <tr><th>You see</th><th>Fix</th></tr>
+                            <tr><td>"There's no .html file here"</td><td>You're not in your webpage folder. Type <code>cd</code>, a space, drag the folder in, <kbd>Return</kbd>.</td></tr>
+                            <tr><td>"fatal: not a git repository"</td><td>Same: <code>cd</code> into your webpage folder first.</td></tr>
+                            <tr><td>"Author identity unknown"</td><td>Do step 1 first, then the commit again.</td></tr>
+                            <tr><td>"src refspec main does not match any"</td><td>Nothing is committed yet: do step 2, then the push again.</td></tr>
+                            <tr><td>"remote origin already exists"</td><td>Type <code>git remote remove origin</code>, then the push box again.</td></tr>
+                            <tr><td>"Repository not found"</td><td>The repository's name must be your username + <code>.github.io</code>, exactly. Check github.com/new, or the username at the top of this page.</td></tr>
+                            <tr><td>"rejected … fetch first"</td><td>You made a README on GitHub. Type <code>git pull origin main --no-rebase --allow-unrelated-histories --no-edit</code>, then <code>git push</code>.</td></tr>
+                            <tr><td>It asks for a Username or Password</td><td>Press <kbd>Ctrl</kbd> + <kbd>C</kbd>, do step 1 again, then push again.</td></tr>
+                            <tr><td>"404 There isn't a GitHub Pages site here"</td><td>Wait 2 minutes and reload. Still? Check Settings › Pages, and that your file is named <code>blackbox.html</code>.</td></tr>
+                            <tr><td>Pictures or the video missing online, but fine on your Mac</td><td>Online, <code>Cat.jpg</code> and <code>cat.jpg</code> are different files. Make each <code>src</code> match the file's name letter for letter, and the <code>media/</code> folder too.</td></tr>
+                            <tr><td>Your change isn't online</td><td>Did you commit <b>and</b> push? Then reload with <kbd>⌘ Cmd</kbd> + <kbd>⇧ Shift</kbd> + <kbd>R</kbd>.</td></tr>
+                            <tr><td>"Too big for GitHub"</td><td>A file over 100 MB stays off your page. Shrink it (videos too), or ask Mr. Sinusas.</td></tr>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <script src="script.js"></script>
+        <!-- Puts the username from the top box into the links and names marked class="fill" -->
+        <script>
+            function fillUsername() {
+                const user = document.querySelector('mark.change[data-field="user"]').textContent.trim() || "username";
+                for (const item of document.querySelectorAll(".fill")) {
+                    const text = item.dataset.template.replaceAll("USER", user);
+                    if (item.tagName === "A") item.href = text;
+                    if (!item.classList.contains("next-button")) item.textContent = text;
+                }
+            }
+            document.addEventListener("input", fillUsername);
+            fillUsername();
+        </script>
+
+    </body>
+</html>
