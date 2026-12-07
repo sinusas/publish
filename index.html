@@ -163,7 +163,9 @@ if ! git_works; then
     echo "Couldn't get git working. Raise your hand, or use \"No git?\" in the guide."; exit 1
   fi
   export PATH="$gitbin:$PATH"
-  grep -qF "$gitbin" ~/.zshrc 2&gt;/dev/null || echo "export PATH=\"$gitbin:\$PATH\"    # git that works" &gt;&gt; ~/.zshrc
+  for rc in ~/.zshrc ~/.bash_profile; do           # zsh and bash: Terminal uses one of them
+    grep -qF "$gitbin" "$rc" 2&gt;/dev/null || echo "export PATH=\"$gitbin:\$PATH\"    # git that works" &gt;&gt; "$rc"
+  done
   fixed_path=yes
 fi
 
@@ -222,7 +224,8 @@ echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
 if [ "$fixed_path" = yes ]; then
   echo
-  echo "One more thing: type  exec zsh  and press Return, so this Terminal window uses the git that works."
+  echo "ONE MORE STEP, or git won't work: type  exec $(basename "${SHELL:-zsh}") -l  and press Return."
+  echo "(It restarts Terminal's shell in this folder, so it uses the git that works.)"
 fi</pre>
                         </div>
                     </details>
@@ -235,6 +238,7 @@ fi</pre>
                 <div class="content columns">
                     <div>
                         <h2>Save a version with git</h2>
+                        <p class="note"><b>Says "Bad CPU type"?</b> Type <code>exec bash -l</code> (or <code>exec zsh</code>), press Return, then paste the commands again.</p>
                         <p>A <b>commit</b> is a saved version of your whole folder, with a note about it.
                             git keeps every one, so you can always see (and get back) what changed.</p>
                         <ol>
