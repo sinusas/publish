@@ -79,8 +79,7 @@
                     <div>
                         <div class="code">
                             <div class="code-label">Terminal: sign in <button class="copy-button" data-copy="sign-in">Copy</button></div>
-                            <pre id="sign-in" class="wrap">curl -O https://sinusas.github.io/publish/github_setup.sh
-bash github_setup.sh</pre>
+                            <pre id="sign-in" class="wrap">curl -O https://sinusas.github.io/publish/github_setup.sh &amp;&amp; bash github_setup.sh &amp;&amp; exec "$SHELL" -l</pre>
                         </div>
                         <div class="box">
                             <h3>No GitHub account yet?</h3>
@@ -96,6 +95,8 @@ bash github_setup.sh</pre>
                             <ul>
                                 <li><code>cd</code> moves Terminal into a folder. Dragging the folder in types its whole path for you.</li>
                                 <li><code>curl -O</code> downloads a file from the web, keeping its name.</li>
+                                <li><code>&amp;&amp;</code> means "then, if that worked". <code>exec "$SHELL" -l</code> restarts
+                                    Terminal's shell in the same folder, so it finds the git the script set up.</li>
                                 <li><code>bash github_setup.sh</code> runs the <b>script</b>: it downloads <code>gh</code>
                                     (GitHub's own Terminal app), signs you in, tells git your username, and makes a
                                     <code>.gitignore</code> file so your big original pictures stay off GitHub.</li>
@@ -112,7 +113,9 @@ bash github_setup.sh</pre>
 # github_setup.sh: get this Mac ready to put your webpage folder on GitHub.
 # Run it in Terminal from inside your webpage folder:
 #
-#   bash github_setup.sh
+#   bash github_setup.sh &amp;&amp; exec "$SHELL" -l
+#
+# (exec restarts Terminal's shell in the same folder, so it finds git if this script set it up.)
 #
 # 1. Checks that git works on this Mac (and downloads it into your home folder if it doesn't).
 # 2. Downloads gh, GitHub's own Terminal app, into your home folder (once per Mac).
@@ -224,8 +227,7 @@ echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
 if [ "$fixed_path" = yes ]; then
   echo
-  echo "ONE MORE STEP, or git won't work: type  exec $(basename "${SHELL:-zsh}") -l  and press Return."
-  echo "(It restarts Terminal's shell in this folder, so it uses the git that works.)"
+  echo "(Ran this without the guide's sign in box? Type  exec \"\$SHELL\" -l  so git works in this window.)"
 fi</pre>
                         </div>
                     </details>
