@@ -1,0 +1,745 @@
+@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap');
+/* 1. The font, from Google Fonts by @import (it must stay the FIRST line of the file). */
+
+/* 2. The palette and fonts, as variables. */
+:root {
+  --background: #ffffff;   /* the page */
+  --text:       #111418;   /* writing */
+  --quiet-text: #5b6470;   /* small gray notes */
+  --line:       #dde1e6;   /* thin lines between things */
+  --panel:      #f4f6f8;   /* light boxes */
+  --code-back:  #0e1116;   /* behind code */
+  --code-text:  #e9edf2;   /* code */
+  --code-label: #9aa4b1;   /* the name above a code box */
+  --maya:       #0a5cff;   /* blue: steps in Maya */
+  --blender:    #ffb400;   /* orange: Blender */
+  --web:        #00a05a;   /* green: your website */
+  --merge:      #7a3ff2;   /* purple: MERGE (the AR page) */
+  --warning:    #e6261f;   /* red: warnings */
+
+  --heading-font: "Figtree", sans-serif;
+  --body-font:    "Figtree", sans-serif;
+  --code-font:    Menlo, Consolas, monospace;   /* fonts already on the computer, for code */
+}
+
+/* 3. Below here, use the names: no hex codes, no font names. */
+
+
+/* ---------- The whole page ---------- */
+
+/* NEW: makes width include padding and border, so sizes add up the way you expect */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: var(--body-font);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* The top and the main part: a readable width, centered, never touching the edges */
+header,
+main {
+  max-width: 1180px;
+  margin: auto;
+  padding: 0 24px;
+}
+
+h1, h2, h3 {
+  font-family: var(--heading-font);
+}
+
+h1 {
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1.05;
+  margin: 48px 0 12px;
+}
+
+h2 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 8px;
+}
+
+h3 {
+  font-size: 17px;
+  margin: 18px 0 6px;
+}
+
+p {
+  margin: 0 0 10px;
+}
+
+li {
+  margin: 4px 0;
+}
+
+a {
+  color: var(--maya);
+}
+
+/* Bits of code inside a sentence */
+code {
+  font-family: var(--code-font);
+  font-size: 14px;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+  overflow-wrap: anywhere;   /* NEW: a long path can break onto the next line */
+}
+
+/* Keys to press, like ⌘ Cmd and Return */
+kbd {
+  font-family: var(--body-font);
+  font-size: 13px;
+  font-weight: 600;
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-bottom: 3px solid var(--line);
+  border-radius: 5px;
+  padding: 0 6px;
+}
+
+.intro {
+  font-size: 18px;
+  color: var(--quiet-text);
+  max-width: 760px;
+  text-wrap: balance;   /* NEW: makes the lines about the same length, so none is left nearly empty */
+}
+
+.small {
+  font-size: 14px;
+  color: var(--quiet-text);
+}
+
+
+/* ---------- The route of five steps at the top ---------- */
+
+/* NEW: display: flex puts the five stops side by side in a row */
+.route {
+  display: flex;
+  position: relative;   /* NEW: lets the track below be placed exactly inside it */
+  margin: 32px 0 8px;
+}
+
+/* The thick line behind the circles.
+   NEW: position: absolute places it exactly, measured from the edges of .route.
+   NEW: linear-gradient paints blue, then orange, then green, with hard edges between them. */
+.track {
+  position: absolute;
+  left: 12.5%;    /* from the middle of the first stop to the middle of the last (4 stops: 1/8 each side) */
+  right: 12.5%;
+  top: 27px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--maya) 25%, var(--blender) 25%, var(--blender) 75%, var(--web) 75%);
+}
+
+.stop {
+  flex: 1;              /* NEW: every stop gets an equal share of the row */
+  position: relative;   /* NEW: keeps the stops on top of the track */
+  text-align: center;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.stop small {
+  display: block;       /* NEW: block puts it on its own line */
+  font-size: 13px;
+  color: var(--quiet-text);
+}
+
+/* Each station: a white circle with a thick colored border */
+.circle {
+  display: block;
+  width: 66px;
+  height: 66px;
+  margin: 0 auto 10px;
+  border: 9px solid;
+  border-radius: 50%;
+  background-color: var(--background);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 48px;    /* the number in the middle, top to bottom */
+  text-align: center;   /* and left to right */
+}
+
+/* NEW: transform: scale makes it 8% bigger while your pointer's over the stop */
+.stop:hover .circle {
+  transform: scale(1.08);
+}
+
+/* Border colors: each part of the page has a class for its app */
+.maya .circle,
+.maya .number {
+  border-color: var(--maya);
+}
+
+.blender .circle,
+.blender .number {
+  border-color: var(--blender);
+}
+
+.web .circle,
+.web .number {
+  border-color: var(--web);
+}
+
+.merge .number {
+  border-color: var(--merge);
+}
+
+.help .number {
+  border-color: var(--warning);
+}
+
+
+/* The big green buttons, like "See your 3D scene now" */
+.next-button {
+  display: inline-block;   /* lets it have padding like a box */
+  margin-top: 8px;
+  margin-bottom: 20px;     /* room before what comes next */
+  padding: 12px 24px;
+  border-radius: 999px;    /* a huge number makes round "pill" ends */
+  background-color: var(--web);
+  color: var(--background);
+  font-weight: 600;
+  text-decoration: none;   /* no underline */
+}
+
+.next-button:hover {
+  background-color: var(--text);
+}
+
+/* The "Also here" links under the title */
+.more {
+  margin: 20px 0 8px;
+  font-size: 15px;
+}
+
+
+/* ---------- Each step ---------- */
+
+/* The circled number on the left, everything else on the right */
+.step {
+  display: flex;
+  gap: 18px;
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+}
+
+.number {
+  flex: none;             /* NEW: never squeeze the circle smaller */
+  width: 52px;
+  height: 52px;
+  border: 8px solid;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 36px;
+  text-align: center;
+}
+
+.content {
+  flex: 1;                /* NEW: take all the space that's left */
+  min-width: 0;           /* NEW: lets a wide code box scroll instead of stretching the page */
+}
+
+/* NEW: display: grid with two equal columns (they stack on phones: see the end of the file) */
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  align-items: start;     /* NEW: each column only as tall as what's in it */
+}
+
+/* Same reason as .content above: long code lines can't stretch a column */
+.columns div {
+  min-width: 0;
+}
+
+/* A light box for side notes */
+.box {
+  background-color: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.box h3 {
+  margin-top: 0;
+}
+
+.warning {
+  border-left: 6px solid var(--warning);
+}
+
+/* Solid red with white writing: something you must not miss */
+.alert {
+  background-color: var(--warning);
+  border-color: var(--warning);
+  color: #ffffff;
+  font-size: 17px;
+}
+
+.alert h3 {
+  font-size: 20px;
+}
+
+.alert a {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+
+/* ---------- Code boxes with a Copy button ---------- */
+
+.code {
+  margin-bottom: 14px;
+}
+
+/* The dark strip on top, with the file's name on the left and Copy on the right */
+.code-label {
+  display: flex;
+  justify-content: space-between;   /* NEW: pushes the two things to opposite ends */
+  align-items: center;
+  background-color: var(--code-back);
+  color: var(--code-label);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 8px 0 16px;
+  border-radius: 10px 10px 0 0;     /* four corners, clockwise from top left: only the top ones round */
+}
+
+/* NEW: <pre> keeps every space and line break exactly as typed. Good for code. */
+pre {
+  margin: 0;
+  background-color: var(--code-back);
+  color: var(--code-text);
+  font-family: var(--code-font);
+  font-size: 13.5px;
+  line-height: 1.55;
+  padding: 10px 16px 14px;
+  border-radius: 0 0 10px 10px;
+  overflow: auto;        /* NEW: too long or too tall? It scrolls instead of spilling out */
+}
+
+/* The two long scripts: never taller than 300px, scroll to see the rest */
+.long {
+  max-height: 300px;
+}
+
+/* Something in a two-column step that spans both columns */
+.full {
+  grid-column: 1 / -1;     /* NEW: from the first column line to the last */
+}
+
+.full .long {
+  max-height: 520px;       /* wide, so it can show more */
+}
+
+/* Terminal commands wrap onto the next line, so you can see the whole thing */
+/* Comments in a script: green, like in a code editor */
+.comment {
+  color: #7ee787;
+}
+
+.wrap {
+  white-space: pre-wrap;     /* NEW: keep the spaces like <pre>, but allow wrapping */
+  overflow-wrap: anywhere;   /* NEW: break at a space if it can, inside a long path if it must */
+}
+
+.copy-button {
+  font-family: var(--body-font);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border: 1px solid var(--quiet-text);
+  border-radius: 6px;
+  background-color: var(--code-back);
+  color: var(--code-text);
+  cursor: pointer;
+}
+
+/* script.js adds "copied" for two seconds after a click */
+.copied {
+  background-color: var(--web);
+  border-color: var(--web);
+}
+
+
+/* ---------- The folder picture in step 3: folders drawn as boxes inside boxes ---------- */
+
+.finder .folder {
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background-color: var(--panel);
+  padding: 8px 12px;
+  margin-bottom: 12px;
+}
+
+/* A folder inside a folder: white, so you can see where each one starts and ends */
+.finder .folder .folder {
+  background-color: white;
+  margin: 8px 0 0 0;
+}
+
+.finder .site {
+  border-color: var(--web);
+}
+
+.folder-name {
+  font-weight: 700;
+}
+
+.file {
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 14px;
+  padding: 2px 0 2px 24px;
+}
+
+/* The model.glb you drag, and where it goes */
+.file.from,
+.file.to {
+  color: var(--web);
+  font-weight: 700;
+}
+
+.folder-note {
+  font-family: system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 13px;
+  color: #667085;
+  margin-left: 6px;
+}
+
+
+/* ---------- Tables ---------- */
+
+/* A wide table scrolls sideways on a phone instead of breaking the page */
+.table-scroll {
+  overflow: auto;
+}
+
+table {
+  border-collapse: collapse;   /* NEW: one line between cells instead of two */
+  width: 100%;
+  font-size: 15px;
+}
+
+th,
+td {
+  text-align: left;
+  vertical-align: top;         /* NEW: text starts at the top of each cell */
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+th {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--quiet-text);
+}
+
+
+/* ---------- Half-screen windows ----------
+   NEW: @media: the rules inside only count when the window is 900px wide or less,
+   like Chrome on half of a laptop screen. */
+@media (max-width: 900px) {
+
+  /* One column: the second (the black code boxes) goes under the first */
+  .columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+/* ---------- Phones and narrow windows ----------
+   The rules inside only count when the window is 700px wide or less. */
+@media (max-width: 700px) {
+
+  h1 {
+    font-size: 34px;
+    margin-top: 28px;
+  }
+
+
+  /* The route turns from a row into a column, with the track running down the left */
+  .route {
+    flex-direction: column;   /* NEW: flex stacks things top to bottom instead of left to right */
+    gap: 14px;
+  }
+
+  .track {
+    left: 27px;
+    right: auto;
+    top: 20px;
+    bottom: 20px;
+    width: 12px;
+    height: auto;
+    background: linear-gradient(to bottom, var(--maya) 25%, var(--blender) 25%, var(--blender) 75%, var(--web) 75%);
+  }
+
+  .stop {
+    text-align: left;
+    padding-left: 80px;   /* room for the circle on the left */
+    min-height: 66px;
+  }
+
+  .circle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    margin: 0;
+  }
+
+  /* The circled number goes above its step instead of beside it */
+  .step {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+
+/* ---------- Code with a part you must change ---------- */
+
+/* A red frame around the whole code box */
+.code.change {
+  border: 3px solid var(--warning);
+  border-radius: 13px;
+  overflow: hidden;          /* NEW: clips the corners of the strips inside to the frame's curve */
+}
+
+.code.change .code-label,
+.code.change pre {
+  border-radius: 0;          /* the frame does the rounding now */
+}
+
+/* The red strip on top: what to change */
+.change-note {
+  background-color: var(--warning);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+}
+
+.change-note code {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+.change-note .change {
+  background-color: #ffffff;
+  color: var(--warning);
+}
+
+/* NEW: <mark> highlights text. Here: the words to change, red with a dashed outline.
+   Copy still copies just the words, not the highlight. */
+mark.change {
+  background-color: rgba(230, 38, 31, 0.3);
+  color: #ffffff;
+  outline: 2px dashed #ff6b63;
+  outline-offset: 1px;
+  border-radius: 3px;
+  padding: 0 2px;
+}
+
+/* You can click the red part and type in it */
+mark.change[contenteditable] {
+  cursor: text;
+  display: inline-block;   /* NEW: keeps a little box to click even if you delete everything */
+  min-width: 4ch;
+}
+
+mark.change[contenteditable]:hover,
+mark.change[contenteditable]:focus {
+  background-color: rgba(230, 38, 31, 0.55);
+  outline-style: solid;
+}
+
+
+/* ---------- The big STOP box at the top of the AR page ---------- */
+
+/* Solid red, the whole width, first thing on the page: hard to miss */
+.stop-first {
+  background-color: var(--warning);
+  color: #ffffff;
+  border: 6px solid #8f120d;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(230, 38, 31, 0.35);
+  padding: 22px 26px;
+  margin: 0 0 28px;
+  text-align: center;
+}
+
+.stop-first p {
+  margin: 0 auto 16px;
+  max-width: 46em;
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.stop-first .stop-title {
+  font-size: clamp(44px, 9vw, 84px);   /* NEW: clamp(smallest, grows with the window, biggest) */
+  font-weight: 900;
+  line-height: 1;
+  margin-bottom: 14px;
+}
+
+/* The second line of the title, on its own line */
+.stop-first .stop-title span {
+  display: block;
+  font-size: clamp(24px, 4vw, 38px);
+  font-weight: 800;
+  margin-top: 8px;
+}
+
+.stop-first a {
+  color: #ffffff;
+}
+
+.stop-first code {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* A white button back to the 3D guide */
+.stop-button {
+  display: inline-block;
+  background-color: #ffffff;
+  color: var(--warning);
+  font-weight: 800;
+  font-size: 22px;
+  text-decoration: none;
+  padding: 12px 24px;
+  border-radius: 12px;
+}
+
+.stop-first .stop-button {
+  color: var(--warning);
+}
+
+.stop-button:hover {
+  background-color: #ffe3e1;
+}
+
+
+/* ---------- See your 3D scene (view.html) ---------- */
+
+/* The big dashed box to drop your file on */
+.drop-zone {
+  display: flex;
+  flex-direction: column;   /* the lines inside go top to bottom */
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 320px;
+  margin: 24px 0;
+  border: 4px dashed var(--web);
+  border-radius: 16px;
+  background-color: var(--panel);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+/* view.js adds "dragging" while a file is held over the page */
+.dragging {
+  background-color: var(--line);
+}
+
+/* NEW: display: flex above would beat the hidden attribute, so say it again here */
+.drop-zone[hidden] {
+  display: none;
+}
+
+#viewer model-viewer {
+  width: 100%;
+  height: 60vh;             /* NEW: vh is a percent of the window's height */
+  margin-top: 24px;
+  border-radius: 16px;
+  background-color: var(--panel);
+}
+
+.viewer-buttons button {
+  border: none;
+  font-family: var(--body-font);
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.plain-button {
+  padding: 12px 24px;
+  border-radius: 999px;
+  background-color: var(--panel);
+  color: var(--text);
+}
+
+.warning-text {
+  color: var(--warning);
+}
+
+
+/* ---------- Click to open: the extra explanations ---------- */
+
+/* NEW: <details> hides what's inside until you click its <summary> line */
+details {
+  margin-bottom: 14px;
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--maya);
+}
+
+/* In the red box: white, and a dark code box with room around it */
+.alert summary {
+  color: white;
+  text-decoration: underline;
+}
+
+.alert .code {
+  margin-top: 10px;
+}
+
+.alert kbd {
+  color: #111;
+}
+
+.alert .small {
+  color: white;
+}
+
+details[open] summary {
+  margin-bottom: 8px;
+}
+
+
+/* ---------- The two parts of the AR page ---------- */
+
+/* A part's title: big, with a thick line above it, so you see where a part starts */
+.part {
+  margin-top: 36px;
+  padding-top: 18px;
+  border-top: 4px solid var(--text);
+}
+
+.part h2 {
+  font-size: 28px;
+  margin-bottom: 4px;
+}
+
+/* The username box at the top of the publish guide */
+.username-box { max-width: 520px; margin: 18px auto 0; text-align: center; }
+.username-line { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 1.4em; }
+.username-line mark.change { padding: 2px 10px; }
