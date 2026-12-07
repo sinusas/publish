@@ -4,7 +4,7 @@
 #
 #   bash github_setup.sh
 #
-# 1. Checks that git is on this Mac (and starts Apple's installer if it isn't).
+# 1. Checks that git works on this Mac (and downloads it into your home folder if it doesn't).
 # 2. Downloads gh, GitHub's own Terminal app, into your home folder (once per Mac).
 # 3. Signs you in to GitHub with a one-time code, and lets git use that sign-in.
 # 4. Tells git your GitHub username, so your commits show it (not your real name).
@@ -23,27 +23,37 @@ if ! ls *.html > /dev/null 2>&1; then
   exit 1
 fi
 
-# 1. git comes with Apple's "Command Line Tools". xcode-select -p prints where they are, if they're here.
-#    If they aren't, xcode-select --install opens Apple's installer for them (once per Mac, for everyone).
-if ! xcode-select -p > /dev/null 2>&1; then
-  if pgrep -f "Install Command Line Developer Tools" > /dev/null; then   # already installing?
-    echo "git is still installing. Wait for the installer window to say it's done, then run  bash github_setup.sh  again."
-    exit 1
-  fi
-  xcode-select --install > /dev/null 2>&1
-  echo "git isn't on this Mac yet. A window is asking to install the \"command line developer tools\":"
-  echo "click Install, then Agree. It takes about 5-10 minutes. When it says it's done,"
-  echo "run  bash github_setup.sh  again. (No window, or it asks for a password? Raise your hand.)"
-  exit 1
-fi
-
-# Some lab Macs also have an old git in /usr/local/bin made for Intel Macs, which can't run on this one.
-# If plain "git" doesn't work, use Apple's git: put its folder first in PATH, the list of folders
-# Terminal looks in for commands, here and (in .zshrc) in every new Terminal window.
+# 1. git. Apple's comes with its "Command Line Tools", but on the lab Macs they won't install, and an
+#    old git made for Intel Macs is in the way. So if git doesn't work here, this downloads a copy of
+#    Apple's git (10 MB, made from the one on Mr. Sinusas's Mac) into your home folder, once.
+#    Then it puts that folder first in PATH, the list of folders Terminal looks in for commands:
+#    here, and (in .zshrc) in every new Terminal window.
+git_works() {
+  # Without the Command Line Tools, /usr/bin/git would only pop up Apple's installer: don't run it then.
+  if [ "$(command -v git)" = /usr/bin/git ] && ! xcode-select -p > /dev/null 2>&1; then return 1; fi
+  git --version > /dev/null 2>&1
+}
 CLT="/Library/Developer/CommandLineTools/usr/bin"
-if ! git --version > /dev/null 2>&1 && "$CLT/git" --version > /dev/null 2>&1; then
-  export PATH="$CLT:$PATH"
-  grep -qF "$CLT" ~/.zshrc 2>/dev/null || echo "export PATH=\"$CLT:\$PATH\"    # Apple's git first" >> ~/.zshrc
+MYGIT="$HOME/.local/git"
+if ! git_works; then
+  if "$CLT/git" --version > /dev/null 2>&1; then
+    gitbin="$CLT"
+  else
+    if [ ! -x "$MYGIT/bin/git" ]; then
+      if [ "$(uname -m)" != arm64 ]; then
+        echo "git isn't on this Mac. Raise your hand, or use \"No git?\" in the guide."; exit 1
+      fi
+      echo "Downloading git into your home folder..."
+      mkdir -p "$HOME/.local"
+      curl -sL https://sinusas.github.io/publish/git-arm64.tgz | tar -xz -C "$HOME/.local"   # tar unpacks it
+    fi
+    gitbin="$MYGIT/bin"
+  fi
+  if ! "$gitbin/git" --version > /dev/null 2>&1; then
+    echo "Couldn't get git working. Raise your hand, or use \"No git?\" in the guide."; exit 1
+  fi
+  export PATH="$gitbin:$PATH"
+  grep -qF "$gitbin" ~/.zshrc 2>/dev/null || echo "export PATH=\"$gitbin:\$PATH\"    # git that works" >> ~/.zshrc
   fixed_path=yes
 fi
 
@@ -102,5 +112,5 @@ echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
 if [ "$fixed_path" = yes ]; then
   echo
-  echo "One more thing: type  exec zsh  and press Return, so this Terminal window uses Apple's git."
+  echo "One more thing: type  exec zsh  and press Return, so this Terminal window uses the git that works."
 fi
