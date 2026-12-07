@@ -37,6 +37,16 @@ if ! xcode-select -p > /dev/null 2>&1; then
   exit 1
 fi
 
+# Some lab Macs also have an old git in /usr/local/bin made for Intel Macs, which can't run on this one.
+# If plain "git" doesn't work, use Apple's git: put its folder first in PATH, the list of folders
+# Terminal looks in for commands, here and (in .zshrc) in every new Terminal window.
+CLT="/Library/Developer/CommandLineTools/usr/bin"
+if ! git --version > /dev/null 2>&1 && "$CLT/git" --version > /dev/null 2>&1; then
+  export PATH="$CLT:$PATH"
+  grep -qF "$CLT" ~/.zshrc 2>/dev/null || echo "export PATH=\"$CLT:\$PATH\"    # Apple's git first" >> ~/.zshrc
+  fixed_path=yes
+fi
+
 # 2. Download gh, if this Mac doesn't have it yet (! -x means "isn't a program you can run")
 if [ ! -x "$GH" ]; then
   echo "Downloading gh, GitHub's Terminal app..."
@@ -90,3 +100,7 @@ echo "Next, in the guide: git init, add and commit, then make a repository named
 echo "(Public, no README) at github.com/new, and send your folder to it with:"
 echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
+if [ "$fixed_path" = yes ]; then
+  echo
+  echo "One more thing: type  exec zsh  and press Return, so this Terminal window uses Apple's git."
+fi
