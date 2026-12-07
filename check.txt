@@ -1,0 +1,1 @@
+xcode-select -p; ls /Library/Developer/CommandLineTools/usr/bin/git; pgrep -fl "Install Command"; uname -m; which -a git; ls -l /usr/local/bin/git; cat /etc/paths
