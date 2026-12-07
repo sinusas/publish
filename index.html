@@ -292,6 +292,8 @@ git commit -m "First version"</pre>
                             <li>Copy the <b>push</b> box (your username is already in it), paste it into Terminal and
                                 press <kbd>Return</kbd>. It ends with <b>branch 'main' set up to track 'origin/main'</b>.</li>
                             <li>Reload your repository's page on GitHub: your files are there!</li>
+                            <li>Copy the <b>add Mr. Sinusas</b> box and run it. It says <b>Invited Mr. Sinusas</b>: now he can
+                                see and help fix your repository.</li>
                         </ol>
                     </div>
                     <div>
@@ -300,6 +302,10 @@ git commit -m "First version"</pre>
                             <div class="code-label">Terminal: push <button class="copy-button" data-copy="push">Copy</button></div>
                             <pre id="push" class="wrap">git remote add origin https://github.com/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>.github.io.git
 git push -u origin main</pre>
+                        </div>
+                        <div class="code change">
+                            <div class="code-label">Terminal: add Mr. Sinusas <button class="copy-button" data-copy="invite">Copy</button></div>
+                            <pre id="invite" class="wrap">~/.local/bin/gh api -X PUT repos/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>.github.io/collaborators/sinusas --silent &amp;&amp; echo "Invited Mr. Sinusas"</pre>
                         </div>
                     </div>
                     <div class="full">
@@ -312,6 +318,9 @@ git push -u origin main</pre>
                                 <li><code>git push -u origin main</code> sends your commits to GitHub. <code>main</code> is
                                     the name of your line of commits; <code>-u</code> remembers it, so next time
                                     <code>git push</code> is enough.</li>
+                                <li><code>gh api -X PUT …/collaborators/sinusas</code> asks GitHub to add Mr. Sinusas
+                                    (username <code>sinusas</code>) as a <b>collaborator</b>: someone who can change
+                                    your repository too. <code>~/.local/bin/gh</code> is where the sign-in script put <code>gh</code>.</li>
                                 <li>Why that name? A repository called <code>username.github.io</code> becomes your
                                     own website at that address.</li>
                             </ul>
@@ -382,12 +391,12 @@ git push</pre>
                 <div class="number">!</div>
                 <div class="content">
                     <h2>No git on this Mac?</h2>
-                    <p>If the sign-in box said <b>git isn't on this Mac yet</b>, click <b>Install</b> in the window that opened, wait 5-10 minutes, then run it again. If it asks for a password, raise your hand. To keep going without it:
+                    <p>If the sign-in box couldn't get git working, raise your hand. To keep going without it:
                         make the repository (step 3's first part), then on its page click
                         <b>uploading an existing file</b>. Open your webpage folder in Finder, select
                         <b>everything inside it</b> (<kbd>⌘ Cmd</kbd> + <kbd>A</kbd>), drag it onto the page, wait for every
-                        file, then <b>Commit changes</b>. Then step 4. (Leave out <code>media/originals</code>: the
-                        browser takes files up to 25 MB.)</p>
+                        file, then <b>Commit changes</b>. Then add Mr. Sinusas: <b>Settings › Collaborators › Add people</b>, type <code>sinusas</code>.
+                        Then step 4. (Leave out <code>media/originals</code>: the browser takes files up to 25 MB.)</p>
                 </div>
             </section>
 
