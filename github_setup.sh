@@ -4,7 +4,7 @@
 #
 #   bash github_setup.sh
 #
-# 1. Checks that git is on this Mac.
+# 1. Checks that git is on this Mac (and starts Apple's installer if it isn't).
 # 2. Downloads gh, GitHub's own Terminal app, into your home folder (once per Mac).
 # 3. Signs you in to GitHub with a one-time code, and lets git use that sign-in.
 # 4. Tells git your GitHub username, so your commits show it (not your real name).
@@ -24,8 +24,12 @@ if ! ls *.html > /dev/null 2>&1; then
 fi
 
 # 1. git comes with Apple's "Command Line Tools". xcode-select -p prints where they are, if they're here.
+#    If they aren't, xcode-select --install opens Apple's installer for them (once per Mac, for everyone).
 if ! xcode-select -p > /dev/null 2>&1; then
-  echo "git isn't installed on this Mac. Raise your hand, or use \"No git?\" in the guide."
+  xcode-select --install > /dev/null 2>&1
+  echo "git isn't on this Mac yet. A window is asking to install the \"command line developer tools\":"
+  echo "click Install, then Agree. It takes about 5-10 minutes. When it says it's done,"
+  echo "run  bash github_setup.sh  again. (No window, or it asks for a password? Raise your hand.)"
   exit 1
 fi
 
