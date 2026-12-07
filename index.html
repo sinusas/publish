@@ -128,6 +128,10 @@ fi
 # 1. git comes with Apple's "Command Line Tools". xcode-select -p prints where they are, if they're here.
 #    If they aren't, xcode-select --install opens Apple's installer for them (once per Mac, for everyone).
 if ! xcode-select -p &gt; /dev/null 2&gt;&amp;1; then
+  if pgrep -f "Install Command Line Developer Tools" &gt; /dev/null; then   # already installing?
+    echo "git is still installing. Wait for the installer window to say it's done, then run  bash github_setup.sh  again."
+    exit 1
+  fi
   xcode-select --install &gt; /dev/null 2&gt;&amp;1
   echo "git isn't on this Mac yet. A window is asking to install the \"command line developer tools\":"
   echo "click Install, then Agree. It takes about 5-10 minutes. When it says it's done,"
