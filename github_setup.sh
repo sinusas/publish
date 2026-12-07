@@ -2,7 +2,9 @@
 # github_setup.sh: get this Mac ready to put your webpage folder on GitHub.
 # Run it in Terminal from inside your webpage folder:
 #
-#   bash github_setup.sh
+#   bash github_setup.sh && exec "$SHELL" -l
+#
+# (exec restarts Terminal's shell in the same folder, so it finds git if this script set it up.)
 #
 # 1. Checks that git works on this Mac (and downloads it into your home folder if it doesn't).
 # 2. Downloads gh, GitHub's own Terminal app, into your home folder (once per Mac).
@@ -114,6 +116,5 @@ echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
 if [ "$fixed_path" = yes ]; then
   echo
-  echo "ONE MORE STEP, or git won't work: type  exec $(basename "${SHELL:-zsh}") -l  and press Return."
-  echo "(It restarts Terminal's shell in this folder, so it uses the git that works.)"
+  echo "(Ran this without the guide's sign in box? Type  exec \"\$SHELL\" -l  so git works in this window.)"
 fi
