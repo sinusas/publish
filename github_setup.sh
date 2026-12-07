@@ -53,7 +53,9 @@ if ! git_works; then
     echo "Couldn't get git working. Raise your hand, or use \"No git?\" in the guide."; exit 1
   fi
   export PATH="$gitbin:$PATH"
-  grep -qF "$gitbin" ~/.zshrc 2>/dev/null || echo "export PATH=\"$gitbin:\$PATH\"    # git that works" >> ~/.zshrc
+  for rc in ~/.zshrc ~/.bash_profile; do           # zsh and bash: Terminal uses one of them
+    grep -qF "$gitbin" "$rc" 2>/dev/null || echo "export PATH=\"$gitbin:\$PATH\"    # git that works" >> "$rc"
+  done
   fixed_path=yes
 fi
 
@@ -112,5 +114,6 @@ echo "  git remote add origin https://github.com/$user/$user.github.io.git"
 echo "  git push -u origin main"
 if [ "$fixed_path" = yes ]; then
   echo
-  echo "One more thing: type  exec zsh  and press Return, so this Terminal window uses the git that works."
+  echo "ONE MORE STEP, or git won't work: type  exec $(basename "${SHELL:-zsh}") -l  and press Return."
+  echo "(It restarts Terminal's shell in this folder, so it uses the git that works.)"
 fi
