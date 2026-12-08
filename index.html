@@ -144,7 +144,15 @@ fi
 git_works() {
   # Without the Command Line Tools, /usr/bin/git would only pop up Apple's installer: don't run it then.
   if [ "$(command -v git)" = /usr/bin/git ] &amp;&amp; ! xcode-select -p &gt; /dev/null 2&gt;&amp;1; then return 1; fi
-  git --version &gt; /dev/null 2&gt;&amp;1
+  # A git older than 2.28 runs, but can't use gh's sign-in or call the branch main: on Apple chips, replace it.
+  v=$(git --version 2&gt;/dev/null | awk '{print $3}')       # "git version 2.54.0" -&gt; 2.54.0
+  if [ -z "$v" ]; then return 1; fi
+  major=${v%%.*}; rest=${v#*.}; minor=${rest%%.*}
+  if [ "$major" -lt 2 ] || { [ "$major" -eq 2 ] &amp;&amp; [ "$minor" -lt 28 ]; }; then
+    if [ "$(uname -m)" = arm64 ]; then return 1; fi
+    echo "(This Mac's git is old: $v. It may still work.)"
+  fi
+  return 0
 }
 CLT="/Library/Developer/CommandLineTools/usr/bin"
 MYGIT="$HOME/.local/git"
@@ -204,6 +212,7 @@ if [ -z "$user" ]; then echo "The sign-in didn't finish. Run  bash github_setup.
 git config --global user.name "$user"
 git config --global user.email "$id+$user@users.noreply.github.com"
 git config --global init.defaultBranch main     # call the main line of commits "main", like GitHub does
+git config --global http.postBuffer 157286400   # send big pushes (videos) in one piece
 
 # 5. .gitignore: the shrink script's big originals, Mac clutter, and this script stay off GitHub.
 #    &gt;&gt; adds a line to the end of the file (and makes the file if it isn't there).
@@ -414,6 +423,9 @@ git push</pre>
                             <tr><td><code>src refspec main does not match any</code></td><td>No commit yet, or the branch is called master. In your folder, run
                                 <code>git add .</code>, then <code>git commit -m "First version"</code>, then <code>git branch -M main</code>,
                                 then <code>git push -u origin main</code>.</td></tr>
+                            <tr><td><code>'credential-' is not a git command</code>, or <code>RPC failed; HTTP code = 400</code></td><td>This Mac has an old git
+                                (your commit said <code>[master …]</code>). Run the sign in box from step 2 again: it now gets a newer git.
+                                Then <code>git push -u origin main</code>.</td></tr>
                             <tr><td>"There's no .html file here"</td><td>You're not in your webpage folder. Type <code>cd</code>, a space, drag the folder in, <kbd>Return</kbd>.</td></tr>
                             <tr><td>"fatal: not a git repository"</td><td>Same: <code>cd</code> into your webpage folder first.</td></tr>
                             <tr><td>"Author identity unknown"</td><td>Do step 1 first, then the commit again.</td></tr>
