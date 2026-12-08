@@ -300,7 +300,8 @@ git commit -m "First version"</pre>
                         <div class="code change">
                             <div class="change-note">✏️ The red parts are your username, from the top of the page.</div>
                             <div class="code-label">Terminal: push <button class="copy-button" data-copy="push">Copy</button></div>
-                            <pre id="push" class="wrap">git remote add origin https://github.com/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>.github.io.git
+                            <pre id="push" class="wrap">git branch -M main
+git remote add origin https://github.com/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>/<mark class="change" data-field="user" contenteditable="plaintext-only" spellcheck="false">username</mark>.github.io.git
 git push -u origin main</pre>
                         </div>
                         <div class="code change">
@@ -315,6 +316,8 @@ git push -u origin main</pre>
                             <ul>
                                 <li><code>git remote add origin …</code> tells git where your repository is on GitHub,
                                     and calls it <code>origin</code>. Once per folder.</li>
+                                <li><code>git branch -M main</code> makes sure your line of commits is called
+                                    <code>main</code>, the name GitHub Pages uses.</li>
                                 <li><code>git push -u origin main</code> sends your commits to GitHub. <code>main</code> is
                                     the name of your line of commits; <code>-u</code> remembers it, so next time
                                     <code>git push</code> is enough.</li>
@@ -408,6 +411,9 @@ git push</pre>
                     <div class="table-scroll">
                         <table>
                             <tr><th>You see</th><th>Fix</th></tr>
+                            <tr><td><code>src refspec main does not match any</code></td><td>No commit yet, or the branch is called master. In your folder, run
+                                <code>git add .</code>, then <code>git commit -m "First version"</code>, then <code>git branch -M main</code>,
+                                then <code>git push -u origin main</code>.</td></tr>
                             <tr><td>"There's no .html file here"</td><td>You're not in your webpage folder. Type <code>cd</code>, a space, drag the folder in, <kbd>Return</kbd>.</td></tr>
                             <tr><td>"fatal: not a git repository"</td><td>Same: <code>cd</code> into your webpage folder first.</td></tr>
                             <tr><td>"Author identity unknown"</td><td>Do step 1 first, then the commit again.</td></tr>
